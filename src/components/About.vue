@@ -2,18 +2,18 @@
   <div class="about-content">
     <div class="about-text">
       <!-- Image floated right inside the text container -->
-      <img src="/src/assets/img/IMG_0436.jpg" alt="Christian James Bantillo" class="about-avatar" />
+      <img src="/src/assets/img/IMG_0436.jpg" alt="Christian James Bantillo" class="about-avatar" v-reveal="'zoom'" />
       
-      <p>
+      <p v-reveal>
         I am a driven technology professional and educator with a Bachelor of Science in Information Technology from Caraga State University (Class of 2026). Currently serving as a <strong>Lecturer</strong>, I am deeply committed to tech education, where I mentor aspiring developers and share my passion for continuous learning and the architecture of real-world systems.
       </p>
-      <p>
+      <p v-reveal>
         My technical expertise spans modern <strong>frontend development</strong> and scalable <strong>full-stack engineering</strong>. I thrive in dynamic environments that require rapid prototyping, the strategic integration of AI tools, and seamless collaboration with talented cross-functional teams to deliver impactful solutions under tight deadlines.
       </p>
-      <p>
+      <p v-reveal>
         My journey is deeply rooted in an entrepreneurial mindset. Previously, I founded <strong>Care Guardian</strong>, an AI-powered eldercare monitoring startup. Leading this venture, I successfully guided our team to secure 2nd Runner-Up at the highly competitive DICT Caraga Regional Pitching Competition and proudly graduated from the NavigatU TBI Cohort 9 accelerator program.
       </p>
-      <p>
+      <p v-reveal>
         Whether I am in the classroom breaking down complex software paradigms, or in the editor architecting elegant digital solutions, my core mission remains the same: to leverage technology to solve meaningful problems and empower others to do the same.
       </p>
     </div>
@@ -87,6 +87,20 @@ export default {
   }
   .about-text {
     text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-avatar {
+    width: 160px;
+    height: 160px;
+    margin-bottom: 1.5rem;
+  }
+  .about-text p {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    text-align: left; /* justified text leaves gaps on narrow screens */
+    margin-bottom: 1.1rem;
   }
 }
 </style>

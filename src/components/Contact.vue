@@ -6,12 +6,12 @@
       </button>
 
       <p class="section-label"><i class="fas fa-paper-plane"></i> Contact</p>
-      <h2 class="section-title">Let's Connect</h2>
+      <h2 class="section-title" v-reveal>Let's Connect</h2>
       <div class="section-divider"></div>
 
       <div class="contact-layout">
         <div class="contact-left">
-          <p class="contact-intro">
+          <p class="contact-intro" v-reveal>
             I'm always interested in hearing about new projects and opportunities.
             Feel free to reach out.
           </p>
@@ -23,6 +23,7 @@
               :href="m.href"
               :target="m.target || '_self'"
               class="contact-link"
+              v-reveal="'left'"
             >
               <GlowCard class="contact-card card">
                 <div class="contact-card-inner">
@@ -37,7 +38,7 @@
           </div>
         </div>
 
-        <div class="contact-right">
+        <div class="contact-right" v-reveal="'zoom'">
           <img src="../assets/3d-man-sitting-with-laptop.png" alt="3D Man sitting with laptop" class="contact-image" />
         </div>
       </div>
@@ -257,6 +258,37 @@ export default {
   }
   .contact-image {
     max-height: 40vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-content {
+    margin-top: -3.5rem;
+  }
+  .contact-home-btn {
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+  }
+  .contact-card {
+    max-width: none;
+  }
+  .contact-grid {
+    gap: 0.75rem;
+  }
+  .contact-info {
+    min-width: 0;
+  }
+  .contact-info p {
+    overflow-wrap: anywhere; /* long emails/names never overflow */
+  }
+  .contact-image {
+    max-height: 28vh;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .contact-right {
+    display: none;
   }
 }
 </style>

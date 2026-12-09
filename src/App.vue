@@ -1,5 +1,8 @@
 <template>
   <div class="app">
+    <IntroLoader v-if="showIntro" @done="showIntro = false" />
+    <CustomCursor />
+
     <div class="ambient-orbs" aria-hidden="true">
       <div class="orb orb-1"></div>
       <div class="orb orb-2"></div>
@@ -9,10 +12,17 @@
     <!-- Global Header acts as Home/Close + Nav -->
     <header class="global-header" :class="{ 'fade-out': modalScrollTop > 50 }" v-show="activeModal !== 'contact'">
       <div class="header-top" v-if="activeModal">
-        <a href="#" class="global-logo" @click.prevent="closeModal">
-          {{ activeModal.charAt(0).toUpperCase() + activeModal.slice(1) }}
-        </a>
-        <button class="hamburger-btn" @click="isMenuOpen = !isMenuOpen" aria-label="Toggle Menu">
+        <Transition name="title-swap" mode="out-in">
+          <a href="#" class="global-logo" :key="activeModal" @click.prevent="closeModal" title="Back to home">
+            <span
+              v-for="(ch, i) in activeModal.charAt(0).toUpperCase() + activeModal.slice(1)"
+              :key="i"
+              class="logo-char"
+              :style="{ animationDelay: `${0.25 + i * 0.035}s` }"
+            >{{ ch }}</span>
+          </a>
+        </Transition>
+        <button class="hamburger-btn" @click="isMenuOpen = !isMenuOpen" aria-label="Toggle Menu" :aria-expanded="isMenuOpen">
           <i class="fas" :class="isMenuOpen ? 'fa-times' : 'fa-bars'"></i>
         </button>
       </div>
@@ -29,36 +39,36 @@
     </header>
 
     <!-- Main Full-Screen Hero View -->
-    <Hero :isModalOpen="activeModal !== null" @open-modal="activeModal = $event" />
+    <Hero :isModalOpen="activeModal !== null" :ready="!showIntro" @open-modal="activeModal = $event" />
 
 
 
     <!-- Section Modals -->
-    <Transition name="fade">
+    <Transition name="reveal">
       <ModalWrapper v-if="activeModal === 'about'" title="About" @close="activeModal = null" @scroll="modalScrollTop = $event">
         <About @open-modal="activeModal = $event" />
       </ModalWrapper>
     </Transition>
 
-    <Transition name="fade">
+    <Transition name="reveal">
       <ModalWrapper v-if="activeModal === 'resume'" title="Resume" @close="activeModal = null" @scroll="modalScrollTop = $event">
         <Resume @open-image-modal="openImageModal" @open-modal="activeModal = $event" />
       </ModalWrapper>
     </Transition>
 
-    <Transition name="fade">
+    <Transition name="reveal">
       <ModalWrapper v-if="activeModal === 'projects'" title="Projects" @close="activeModal = null" @scroll="modalScrollTop = $event">
         <Projects @open-image-modal="openImageModal" @open-modal="activeModal = $event" />
       </ModalWrapper>
     </Transition>
 
-    <Transition name="fade">
+    <Transition name="reveal">
       <ModalWrapper v-if="activeModal === 'expertise'" @close="activeModal = null" @scroll="modalScrollTop = $event">
         <Expertise @open-cert-modal="openCertModal" @open-modal="activeModal = $event" />
       </ModalWrapper>
     </Transition>
 
-    <Transition name="fade">
+    <Transition name="reveal">
       <ModalWrapper v-if="activeModal === 'contact'"  @close="activeModal = null" @scroll="modalScrollTop = $event">
         <Contact @open-modal="activeModal = $event" />
       </ModalWrapper>
@@ -91,6 +101,8 @@ import Contact from "./components/Contact.vue";
 import ImageModal from "./components/ImageModal.vue";
 import CertificateModal from "./components/CertificateModal.vue";
 import ModalWrapper from "./components/ModalWrapper.vue";
+import CustomCursor from "./components/CustomCursor.vue";
+import IntroLoader from "./components/IntroLoader.vue";
 // Navbar, Footer, and MiniGame are removed from this layout
 
 export default {
@@ -105,11 +117,14 @@ export default {
     ImageModal,
     CertificateModal,
     ModalWrapper,
+    CustomCursor,
+    IntroLoader,
   },
 
   data() {
     return {
       activeModal: null,
+      showIntro: !sessionStorage.getItem("introSeen"),
       modalScrollTop: 0,
       isMenuOpen: false,
       imageModal: { show: false, src: "", alt: "" },
@@ -129,7 +144,28 @@ export default {
     }
   },
 
+  mounted() {
+    // Remember where the user clicked so modals can expand from that point
+    window.addEventListener("pointerdown", this.setRevealOrigin, true);
+    window.addEventListener("keydown", this.resetRevealOrigin, true);
+  },
+  beforeUnmount() {
+    window.removeEventListener("pointerdown", this.setRevealOrigin, true);
+    window.removeEventListener("keydown", this.resetRevealOrigin, true);
+  },
+
   methods: {
+    setRevealOrigin(e) {
+      const root = document.documentElement.style;
+      root.setProperty("--reveal-x", `${e.clientX}px`);
+      root.setProperty("--reveal-y", `${e.clientY}px`);
+    },
+    resetRevealOrigin(e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const root = document.documentElement.style;
+      root.setProperty("--reveal-x", "50%");
+      root.setProperty("--reveal-y", "50%");
+    },
     navTo(modal) {
       this.activeModal = modal;
       this.isMenuOpen = false;
@@ -180,10 +216,7 @@ export default {
 /* Ambient Orbs */
 .ambient-orbs {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   overflow: hidden;
   z-index: 0;
   pointer-events: none;
@@ -327,9 +360,64 @@ export default {
   transform-origin: center;
 }
 
+.global-nav .nav-item {
+  position: relative;
+}
+
+.global-nav .nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4ade80, #60a5fa);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .global-nav .nav-item:hover {
   color: #fff;
-  transform: scale(1.15);
+  transform: translateY(-2px);
+}
+
+.global-nav .nav-item:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Modal title: letters rise in one by one */
+.logo-char {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(0.6em) rotate(6deg);
+  animation: charRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes charRise {
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.title-swap-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.title-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-0.3em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-char {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Image Modal */
@@ -468,9 +556,36 @@ export default {
 }
 
 /* Responsive Overrides */
-@media (max-width: 768px) {
+/* Tablet: shrink the oversized title so it never collides with the nav */
+@media (max-width: 1100px) and (min-width: 769px) {
   .global-header {
-    top: 1rem;
+    top: 1.75rem;
+    left: 2rem;
+    right: 2rem;
+  }
+  .global-logo {
+    font-size: 2.75rem;
+  }
+  .global-nav {
+    gap: 1.25rem;
+    padding: 0.7rem 1.4rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .orb {
+    filter: blur(70px);
+  }
+  .global-nav .nav-item::after {
+    display: none;
+  }
+  .global-nav .nav-item:hover {
+    transform: none;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+  }
+  .global-header {
+    top: max(1rem, env(safe-area-inset-top));
     left: 1rem;
     right: 1rem;
     flex-direction: column;
@@ -501,7 +616,8 @@ export default {
     display: none;
     flex-direction: column;
     align-items: stretch;
-    background: rgba(255, 255, 255, 0.08);
+    gap: 0.25rem;
+    background: rgba(18, 18, 18, 0.88);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-radius: 20px;

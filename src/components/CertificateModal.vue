@@ -1,7 +1,7 @@
 <template>
   <div v-if="show" class="cert-modal" @click="$emit('close')">
     <div class="cert-modal-content" @click.stop>
-      <button class="modal-close" @click="$emit('close')">
+      <button class="modal-close" @click="$emit('close')" aria-label="Close">
         <i class="fas fa-times"></i>
       </button>
       <h3 class="cert-modal-title">{{ title }}</h3>
@@ -138,5 +138,45 @@ export default {
 
 .cert-download:hover {
   color: var(--text-primary);
+}
+
+.cert-modal-title {
+  padding-right: 3rem; /* keep long titles clear of the close button */
+}
+
+@media (max-width: 768px) {
+  .cert-modal {
+    padding: 0.5rem;
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .cert-modal-content {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: 1rem;
+    gap: 0.75rem;
+    border-radius: 10px;
+  }
+  .modal-close {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .cert-modal-title {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  .cert-download {
+    align-self: stretch;
+    text-align: center;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
 }
 </style>

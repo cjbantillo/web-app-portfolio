@@ -1,11 +1,11 @@
 <template>
   <div class="projects-content">
-      <p class="section-label"><i class="fas fa-folder-open"></i> Projects</p>
-      <h2 class="section-title">Featured Projects</h2>
-      <div class="section-divider"></div>
+      <p class="section-label" v-reveal><i class="fas fa-folder-open"></i> Projects</p>
+      <h2 class="section-title" v-reveal>Featured Projects</h2>
+      <div class="section-divider" v-reveal="'left'"></div>
 
       <div class="projects-grid">
-        <GlowCard class="project-card" v-for="p in projects" :key="p.id">
+        <GlowCard class="project-card" v-for="p in projects" :key="p.id" v-reveal :tilt="3">
           <!-- Thumbnail Image if available -->
           <div v-if="p.image" class="project-image-wrap">
              <img :src="p.image" :alt="p.title" class="project-image clickable" @click="$emit('open-image-modal', p.image, p.title)" />
@@ -136,7 +136,7 @@ export default {
 <style scoped>
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -263,6 +263,29 @@ export default {
 @media (max-width: 768px) {
   .projects-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-content {
+    padding-bottom: 2rem;
+  }
+  .projects-grid {
+    gap: 1.1rem;
+  }
+  .project-card {
+    padding: 1.1rem;
+  }
+  .project-header h3 {
+    font-size: 1.1rem;
+  }
+  .live-link {
+    width: 2.6rem; /* 44px touch target */
+    height: 2.6rem;
+    flex-shrink: 0;
+  }
+  .gallery-thumb:hover {
+    transform: none; /* avoid sticky hover zoom on touch */
   }
 }
 </style>

@@ -2,6 +2,7 @@
   <div class="modal-overlay" @click.self="closeModal">
     <div class="modal-layout">
       <div class="modal-container is-visible">
+        <div class="scroll-progress" aria-hidden="true" :style="{ transform: `scaleX(${progress})` }"></div>
         <div class="modal-content" @scroll="handleScroll">
           <slot></slot>
         </div>
@@ -19,12 +20,19 @@ export default {
       default: ""
     }
   },
+  emits: ["close", "scroll"],
+  data() {
+    return { progress: 0 };
+  },
   methods: {
     closeModal() {
       this.$emit("close");
     },
     handleScroll(e) {
-      this.$emit("scroll", e.target.scrollTop);
+      const el = e.target;
+      const max = el.scrollHeight - el.clientHeight;
+      this.progress = max > 0 ? el.scrollTop / max : 0;
+      this.$emit("scroll", el.scrollTop);
     },
     handleKeydown(e) {
       if (e.key === "Escape") {
@@ -48,8 +56,9 @@ export default {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: rgba(15, 15, 15, 0.7); /* Slightly lighter to show background photo clearly */
   z-index: 1000;
   display: flex;
@@ -62,9 +71,10 @@ export default {
 .modal-layout {
   display: flex;
   flex-direction: column;
-  width: 100vw;
-  max-width: 100vw;
+  width: 100%;
+  max-width: 100%;
   height: 100vh;
+  height: 100dvh;
 }
 
 .modal-container {
@@ -82,6 +92,20 @@ export default {
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
+}
+
+.scroll-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #4ade80, #60a5fa, #a855f7);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+  transition: transform 0.15s linear;
+  pointer-events: none;
 }
 
 .modal-close {
@@ -111,6 +135,8 @@ export default {
   overflow-y: auto;
   padding: 10rem 3rem 4rem; /* Increased top padding to give the dynamic top-left heading breathing space */
   flex: 1;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   
   /* Completely hide scrollbar */
   -ms-overflow-style: none;  /* IE and Edge */
@@ -138,17 +164,30 @@ export default {
   }
 }
 
+@media (max-width: 1100px) and (min-width: 769px) {
+  .modal-content {
+    padding: 8rem 2rem 3rem;
+  }
+}
+
 @media (max-width: 768px) {
   .modal-overlay {
     padding: 0;
   }
   .modal-container {
-    max-height: 100vh;
+    max-height: 100dvh;
     border-radius: 0;
   }
   .modal-content {
     /* Adjusted top padding for the new slim horizontal header */
-    padding: 7rem 1.5rem 1.5rem;
+    padding: calc(6.5rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 400px) {
+  .modal-content {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
   }
 }
 </style>

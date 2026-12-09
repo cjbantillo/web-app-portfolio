@@ -8,10 +8,10 @@
 
         <div class="skills-grid">
           <GlowCard
-            class="skill-card anim-fade-up"
+            class="skill-card"
+            v-reveal
             v-for="(cat, index) in skillCategories"
             :key="cat.title"
-            :style="{ animationDelay: `${index * 0.1}s` }"
           >
             <div class="skill-card-header">
               <i :class="cat.icon"></i>
@@ -25,7 +25,7 @@
       </section>
 
       <!-- Logo Loop Divider -->
-      <div class="tech-loop-container" style="padding: 2rem 0; margin: 1rem 0; height: 100px; display: block; width: 100%; overflow: hidden; position: relative;">
+      <div class="tech-loop-container">
         <div style="position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%);">
           <LogoLoop
             :logos="techLogos"
@@ -59,11 +59,11 @@
 
         <div class="certs-grid">
           <GlowCard
-            class="cert-card anim-fade-up"
+            class="cert-card"
+            v-reveal="'zoom'"
             :class="{ clickable: !!c.file }"
             v-for="(c, index) in filteredCerts"
             :key="c.id"
-            :style="{ animationDelay: `${index * 0.1}s` }"
             @click="$emit('open-cert-modal', c)"
           >
             <div class="cert-icon-wrap"><i :class="c.icon"></i></div>
@@ -405,7 +405,7 @@ export default {
 ================================== */
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -416,13 +416,11 @@ export default {
   border-radius: 16px;
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
-  opacity: 0;
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .skill-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
 }
 
@@ -503,7 +501,7 @@ export default {
 
 .certs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -514,8 +512,6 @@ export default {
   border-radius: 16px;
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
-  opacity: 0;
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   
   display: flex;
   flex-direction: column;
@@ -527,7 +523,7 @@ export default {
 }
 .cert-card.clickable:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
 }
 
@@ -588,16 +584,6 @@ export default {
   color: #FFFFFF;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 @media (max-width: 1024px) {
   .expertise-grid {
@@ -609,6 +595,62 @@ export default {
 @media (max-width: 768px) {
   .skills-grid, .certs-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.tech-loop-container {
+  padding: 2rem 0;
+  margin: 1rem 0;
+  height: 100px;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .expertise-content {
+    padding-bottom: 2rem;
+  }
+  .expertise-grid {
+    gap: 2.5rem;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+  }
+  .skills-grid,
+  .certs-grid {
+    gap: 1rem;
+  }
+  .skill-card,
+  .cert-card {
+    padding: 1.2rem;
+  }
+  .tech-loop-container {
+    height: 70px;
+    padding: 1rem 0;
+    margin: 0;
+  }
+  /* Smaller logos on phones (overrides the inline CSS vars LogoLoop sets) */
+  .tech-loop-container :deep(.logoloop-container) {
+    --logoloop-logoHeight: 30px !important;
+    --logoloop-gap: 36px !important;
+  }
+  /* Filters become a swipeable row instead of wrapping into many lines */
+  .cert-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .cert-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .cert-filter-btn {
+    flex-shrink: 0;
+    padding: 0.6rem 0.9rem; /* larger touch target */
+    scroll-snap-align: start;
   }
 }
 </style>

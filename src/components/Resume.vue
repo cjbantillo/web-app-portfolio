@@ -9,7 +9,7 @@
         <div class="education-timeline">
           <div class="timeline-rail" aria-hidden="true"></div>
 
-          <article class="timeline-item anim-fade-up" v-for="(item, index) in education" :key="item.id" :style="{ animationDelay: `${index * 0.15}s` }">
+          <article class="timeline-item" v-for="(item, index) in education" :key="item.id" v-reveal="'left'">
             <div class="timeline-node" :class="{ 'node-active': index === 0 }" aria-hidden="true"></div>
 
             <div class="timeline-year">{{ item.period }}</div>
@@ -42,7 +42,7 @@
         <div class="experience-timeline">
           <div class="timeline-rail" aria-hidden="true"></div>
 
-          <article class="timeline-item anim-fade-up" v-for="(exp, index) in experiences" :key="exp.id" :style="{ animationDelay: `${(index + 2) * 0.15}s` }">
+          <article class="timeline-item" v-for="(exp, index) in experiences" :key="exp.id" v-reveal="'right'">
             <div class="timeline-node" :class="{ 'node-active': index === 0 }" aria-hidden="true"></div>
 
             <div class="timeline-year">{{ exp.date }}</div>
@@ -308,8 +308,6 @@ export default {
   grid-template-columns: 7rem 1fr;
   column-gap: 1.5rem;
   align-items: start;
-  opacity: 0;
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .timeline-node {
@@ -357,7 +355,7 @@ export default {
 
 .timeline-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
 }
 
@@ -535,16 +533,6 @@ export default {
   box-shadow: 0 10px 20px rgba(0,0,0,0.5);
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 @media (max-width: 1024px) {
   .resume-grid {
@@ -562,7 +550,8 @@ export default {
     left: 0.85rem;
   }
   .timeline-node {
-    left: -0.95rem;
+    /* center on the rail: rail center (0.85rem + 1px) minus half the node minus 2rem padding */
+    left: calc(0.85rem + 1px - 7px - 2rem);
     width: 14px;
     height: 14px;
   }
@@ -575,11 +564,59 @@ export default {
     margin-bottom: 0.5rem;
   }
   .timeline-card {
-    padding: 1.5rem;
+    padding: 1.2rem;
   }
   .timeline-title,
   .exp-title {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .resume-content {
+    padding-bottom: 2rem;
+  }
+  .resume-grid {
+    gap: 3rem;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    margin-bottom: 1.25rem;
+  }
+  .education-timeline,
+  .experience-timeline {
+    gap: 1.5rem;
+  }
+  .timeline-meta {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+  .timeline-desc {
+    text-align: left;
+  }
+  .exp-list li,
+  .timeline-desc {
+    font-size: 0.9rem;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .education-timeline,
+  .experience-timeline {
+    padding-left: 1.5rem;
+  }
+  .timeline-rail {
+    left: 0.6rem;
+  }
+  .timeline-node {
+    left: calc(0.6rem + 1px - 7px - 1.5rem);
+  }
+  .timeline-card {
+    padding: 1rem;
   }
 }
 </style>

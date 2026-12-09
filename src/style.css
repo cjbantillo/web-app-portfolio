@@ -289,11 +289,11 @@ a:hover {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    translate: 0 22px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
   }
 }
 
@@ -363,5 +363,89 @@ a:hover {
   }
   .container {
     padding: 0 1.1rem;
+  }
+}
+
+/* ============================================================
+   MODAL REVEAL — expands as a circle from the click point
+   (origin set on <html> as --reveal-x / --reveal-y in App.vue)
+   ============================================================ */
+.reveal-enter-active {
+  transition: clip-path 0.85s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.reveal-enter-from {
+  clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+}
+.reveal-enter-to {
+  clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+}
+.reveal-leave-active {
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-leave-to {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(1.03);
+}
+
+/* ============================================================
+   ACCESSIBILITY & POLISH
+   ============================================================ */
+::selection {
+  background: rgba(74, 222, 128, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   MOBILE / TOUCH
+   ============================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Touch screens: no sticky hover lift, and give taps instant feedback */
+@media (hover: none) {
+  .btn-cta:hover {
+    transform: none;
+  }
+  button:active,
+  a:active {
+    opacity: 0.75;
+  }
+}
+
+@media (max-width: 768px) {
+  h2 {
+    font-size: clamp(1.5rem, 6vw, 1.9rem);
   }
 }

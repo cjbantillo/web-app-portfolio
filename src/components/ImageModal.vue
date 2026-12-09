@@ -101,4 +101,22 @@ export default {
   background: rgba(255, 255, 255, 0.15);
   border-color: #fff;
 }
+
+@media (max-width: 768px) {
+  .image-modal {
+    padding: 0.75rem;
+  }
+  .modal-content {
+    max-width: 100%;
+  }
+  .modal-content img {
+    max-height: 80dvh;
+  }
+  .modal-close {
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 </style>
